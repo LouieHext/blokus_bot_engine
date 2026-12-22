@@ -1,5 +1,15 @@
 # Blockus Simulator
 
+A engine that lets you build bots to play the game blokus. The engine gives you a set of all valid moves for your player, you write the stratergy to select the best one.
+
+The current bots are
+- random bot (random move)
+- greedy bot (plays the biggest piece)
+- corner bot (plays the piece which produces the most new corners)
+
+some ideas to think about
+- Does the best stratergy change with time?
+- your success vs opponents demise (moves that block them are good!)
 
 setup:
 
@@ -13,30 +23,3 @@ setup:
 tidy code:
  - black .
  - isort ./src
-
-# TODO
-
-PIECES
-1. validate that all pieces and variations are possible
-
-BOARD
-1. add in method of generating all valid moves
-2. add in final validation methods
-3. add in display
-4. validate that pieces can be place
-
-(Potentially the validations should be covered by tests)
-
-GAME
-1. create class
-2. method of recieving players
-3. Tracking turns and asking players to nake moves (local)
-4. time out on moves
-5. checking if API player and setting up server
-6. asking API player for move
-7. display game, display entire game
-
-
-PLAYERS
-1. set up base class
-2. set up simple house bots
