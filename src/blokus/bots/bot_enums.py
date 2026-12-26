@@ -10,6 +10,7 @@ from blokus.player.base_player import BasePlayer
 from blokus.bots.corner_bot import CornerBot
 from blokus.bots.central_corner_bot import CentralCornerBot
 from blokus.bots.central_greedy_bot import CentralGreedyBot
+from blokus.bots.blocking_bot import BlockingBot
 
 class BotEnum(Enum):
     def __init__(self, cls: BasePlayer):
@@ -21,3 +22,4 @@ class BotEnum(Enum):
     CORNER = CornerBot
     CENTRAL_CORNER = CentralCornerBot
     CENTRAL_GREEDY = CentralGreedyBot
+    BLOCKING = BlockingBot

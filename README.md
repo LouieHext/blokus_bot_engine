@@ -9,6 +9,7 @@ The current bots are
 - corner bot (plays the piece which produces the most new corners)
 - central corner bot (corner bot, but weighted towards the centre of the board and spread-out pieces)
 - central greedy bot (greedy bot, but weighted towards the centre of the board)
+- blocking bot (plays the move that removes the most potential corners from opponents, with central corner weighting)
 
 some ideas to think about
 - Does the best stratergy change with time?

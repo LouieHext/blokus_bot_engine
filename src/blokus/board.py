@@ -196,6 +196,22 @@ class Board:
 
         return self.__valid_moves_dict[colour]
 
+    def get_origins_for_colour(self, colour: BoardStatesEnum) -> list[tuple[int]]:
+        """Returns the origin cells for the colour.
+
+        An origin is an empty cell a new piece could be anchored on: diagonal to
+        an existing piece of the colour, with no orthogonal neighbour of the same
+        colour. These are the colour's potential future corners, so the count is a
+        measure of how much room the colour has left to develop.
+
+        Args:
+            colour (BoardStatesEnum): colour to get origins for
+
+        Returns:
+            list[tuple[int]]: origin cells
+        """
+        return self._get_possible_origins_for_colour(colour)
+
     def check_move_validity(
         self, move: Move, return_at_first_fail: bool = True, validation_methods: list[callable] = None
     ) -> list[str]:
