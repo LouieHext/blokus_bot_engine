@@ -4,6 +4,7 @@ from copy import deepcopy
 from typing import Self
 import matplotlib as mpl
 import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
 import numpy as np
 
 # Intenral Imports
@@ -13,6 +14,16 @@ from blokus.move import Move
 from blokus.pieces.piece_set import build_full_piece_set
 
 from blokus.pieces.piece_set import PieceSet
+
+# Display styling (keyed by BoardStatesEnum int_id)
+_PIECE_COLOURS = {1: "#e6473f", 2: "#36a66b", 3: "#f2c14e", 4: "#4d7ea8"}
+_BOARD_BG = "#f4f1ea"
+_GRID_COLOUR = "#e0dccf"
+_BORDER_COLOUR = "#c9c2b0"
+_SHADOW_OFFSET = 0.16
+_SHADOW_ALPHA = 0.25
+_OUTLINE_COLOUR = "#333333"
+_DISPLAY_MARGIN = 0.6  # room for the drop shadow on edge pieces
 
 
 class Board:
@@ -43,26 +54,34 @@ class Board:
         self.__latest_move = None
         self.__move_list: list[Move] = []
 
-    def create_future_board_from_move(self, move: Move) -> Self:
+    def create_future_board_from_move(self, move: Move, update_piece_set: bool = True) -> Self:
         """Creates a future board from a move
 
         Args:
             board (Board): board to create from
             move (Move): move to play
+            update_piece_set (bool): whether the returned board's piece sets should
+                reflect the played piece being consumed. Deep copying the piece set
+                is expensive, so callers that only need the board array (e.g. corner
+                analysis) can pass False to skip it. Defaults to True.
 
         Returns:
             Board: future board
         """
-        new_board = deepcopy(self.array)
+        new_board = self.array.copy()
         for idx_pair in move.idxs:
             row, col = idx_pair
             new_board[row][col] = move.colour.int_id
 
-        new_piece_set = deepcopy(self.piece_sets)
-        new_piece_set[move.colour].remove_piece_by_name(move.piece_type)
+        new_piece_set = dict(self.piece_sets)
+        if update_piece_set:
+            # only the moving colour's piece set changes, so deep copy just that
+            # one set rather than all four colours
+            new_piece_set[move.colour] = deepcopy(self.piece_sets[move.colour])
+            new_piece_set[move.colour].remove_piece_by_name(move.piece_type)
 
         future_board = Board(self.dimension, new_board, new_piece_set)
-        
+
         return future_board
 
     def play_move(self, move: Move):
@@ -121,16 +140,71 @@ class Board:
         Args:
             stop_code (bool, optional): if the plot should stop the code. Defaults to False.
         """
-        cmaplist = ["grey", "red", "green", "yellow", "blue"]
-        cmap = mpl.colors.LinearSegmentedColormap.from_list("blokus", cmaplist, 5)
-        bounds = np.linspace(0, 4, 5)
-        norm = mpl.colors.BoundaryNorm(bounds, 4)
-
-        plt.imshow(self.array, cmap=cmap, norm=norm)
-        plt.title(self.get_score_str())
+        ax = plt.gca()
+        self.draw_styled_board(ax)
+        ax.set_title(self.get_score_str())
         plt.show(block=stop_code)
         plt.pause(1e-5)
-        plt.clf()
+
+    def draw_styled_board(self, ax):
+        """Draws the board onto the supplied axes.
+
+        Each piece is drawn as a group of cells with a soft drop shadow and a
+        dark outline around the piece silhouette, so pieces read as distinct
+        raised blocks.
+
+        Args:
+            ax: matplotlib axes to draw on
+        """
+        dim = self.dimension
+        ax.clear()
+        ax.set_xlim(-0.5 - _DISPLAY_MARGIN, dim - 0.5 + _DISPLAY_MARGIN)
+        ax.set_ylim(dim - 0.5 + _DISPLAY_MARGIN, -0.5 - _DISPLAY_MARGIN)  # origin top-left
+        ax.set_aspect("equal")
+        ax.set_xticks([])
+        ax.set_yticks([])
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+
+        # board background, grid and border
+        ax.add_patch(Rectangle((-0.5, -0.5), dim, dim, facecolor=_BOARD_BG, edgecolor="none", zorder=0))
+        for i in range(dim + 1):
+            ax.plot([i - 0.5, i - 0.5], [-0.5, dim - 0.5], color=_GRID_COLOUR, lw=0.5, zorder=0.5)
+            ax.plot([-0.5, dim - 0.5], [i - 0.5, i - 0.5], color=_GRID_COLOUR, lw=0.5, zorder=0.5)
+        ax.add_patch(Rectangle((-0.5, -0.5), dim, dim, facecolor="none", edgecolor=_BORDER_COLOUR, lw=2, zorder=6))
+
+        # draw each piece: shadow, then cell fills, then silhouette outline
+        for move in self.move_list:
+            colour = _PIECE_COLOURS[move.colour.int_id]
+            cells = list(move.idxs)
+
+            for (row, col) in cells:
+                ax.add_patch(Rectangle((col - 0.5 + _SHADOW_OFFSET, row - 0.5 + _SHADOW_OFFSET), 1, 1,
+                                       facecolor="black", edgecolor="none", alpha=_SHADOW_ALPHA, zorder=1))
+            for (row, col) in cells:
+                ax.add_patch(Rectangle((col - 0.5, row - 0.5), 1, 1, facecolor=colour,
+                                       edgecolor="#ffffff", linewidth=0.6, zorder=2))
+            for (start, end) in self._piece_outline_edges(cells):
+                ax.plot([start[0], end[0]], [start[1], end[1]], color=_OUTLINE_COLOUR,
+                        lw=1.8, solid_capstyle="round", zorder=3)
+
+    @staticmethod
+    def _piece_outline_edges(cells: list[tuple[int]]) -> list[tuple[tuple[float], tuple[float]]]:
+        """Returns the outline segments of a piece: the cell edges that are not
+        shared with another cell of the same piece.
+        """
+        cell_set = set(cells)
+        segments = []
+        for (row, col) in cell_set:
+            if (row - 1, col) not in cell_set:  # top
+                segments.append(((col - 0.5, row - 0.5), (col + 0.5, row - 0.5)))
+            if (row + 1, col) not in cell_set:  # bottom
+                segments.append(((col - 0.5, row + 0.5), (col + 0.5, row + 0.5)))
+            if (row, col - 1) not in cell_set:  # left
+                segments.append(((col - 0.5, row - 0.5), (col - 0.5, row + 0.5)))
+            if (row, col + 1) not in cell_set:  # right
+                segments.append(((col + 0.5, row - 0.5), (col + 0.5, row + 0.5)))
+        return segments
 
     def display_move(self, move: Move, show: bool = True):
         """Displays the move on the board via matplotlib
@@ -187,6 +261,22 @@ class Board:
             self.__valid_moves_dict[colour] = valid_moves
 
         return self.__valid_moves_dict[colour]
+
+    def get_origins_for_colour(self, colour: BoardStatesEnum) -> list[tuple[int]]:
+        """Returns the origin cells for the colour.
+
+        An origin is an empty cell a new piece could be anchored on: diagonal to
+        an existing piece of the colour, with no orthogonal neighbour of the same
+        colour. These are the colour's potential future corners, so the count is a
+        measure of how much room the colour has left to develop.
+
+        Args:
+            colour (BoardStatesEnum): colour to get origins for
+
+        Returns:
+            list[tuple[int]]: origin cells
+        """
+        return self._get_possible_origins_for_colour(colour)
 
     def check_move_validity(
         self, move: Move, return_at_first_fail: bool = True, validation_methods: list[callable] = None
