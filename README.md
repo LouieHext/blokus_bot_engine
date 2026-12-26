@@ -1,5 +1,7 @@
 # Blockus Simulator
 
+Blokus is a tile-placement game where each of the four players takes turns laying down pieces of their colour on a shared 20x20 grid. Every new piece must touch a corner of one of your existing pieces but never a flat edge, and the goal is to place as many of your squares as possible before everyone runs out of moves.
+
 A engine that lets you build bots to play the game blokus. The engine gives you a set of all valid moves for your player, you write the stratergy to select the best one.
 
 ![An example finished game](assets/example_board.png)
