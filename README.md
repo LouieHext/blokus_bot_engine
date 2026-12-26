@@ -5,7 +5,10 @@ A engine that lets you build bots to play the game blokus. The engine gives you 
 The current bots are
 - random bot (random move)
 - greedy bot (plays the biggest piece)
+- shy bot (plays the smallest piece)
 - corner bot (plays the piece which produces the most new corners)
+- central corner bot (corner bot, but weighted towards the centre of the board and spread-out pieces)
+- central greedy bot (greedy bot, but weighted towards the centre of the board)
 
 some ideas to think about
 - Does the best stratergy change with time?
@@ -23,3 +26,24 @@ setup:
 tidy code:
  - black .
  - isort ./src
+
+## Running the bots
+
+Play a single game between four bots (opens a matplotlib display):
+
+```bash
+python scripts/run_match.py                                   # default matchup
+python scripts/run_match.py --bots CENTRAL_CORNER CORNER GREEDY RANDOM
+python scripts/run_match.py --no-display                      # headless
+```
+
+Run a tournament and print a leaderboard (win rate, average score, and average
+points behind the winner - 0.0 is perfect):
+
+```bash
+python scripts/rank_bots.py --games 50                        # all bots
+python scripts/rank_bots.py --games 50 --bots CORNER CENTRAL_CORNER GREEDY RANDOM
+```
+
+If more than four bots are entered, a rotating window of four is used each game
+so appearances even out across the roster.

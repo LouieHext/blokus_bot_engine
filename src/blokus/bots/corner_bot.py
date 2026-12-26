@@ -10,23 +10,24 @@ from blokus.player.base_player import BasePlayer
 
 
 class CornerBot(BasePlayer):
-    """This bot plays to maximise the number of potential corners
-    if multiple moves are equal will pick the largest
+    """This bot plays to maximise the number of potential corners it opens up.
+    The score for a move is the number of new corner "origins" it creates plus
+    the size of the piece played, so ties lean towards larger pieces.
     """
     def __init__(self, board: Board, colour: BoardStatesEnum):
         # call super constructor
         super().__init__(board,colour)
-       
+
         self._move_to_origin_idx_map = {}
 
     def select_best_move(self, moves: list[Move]) -> Move:
-        """Selects a random move
+        """Selects the move with the highest score.
 
         Args:
             moves (list[Move]): moves to select from
 
         Returns:
-            Move: randomly selected move
+            Move: highest scoring move (ties broken randomly)
         """
         self._update_origin_dict(moves)
 
@@ -34,16 +35,12 @@ class CornerBot(BasePlayer):
         random.shuffle(moves)
         best_move = max(moves, key=self._get_score_for_move)
         return best_move
-    
+
     def _get_score_for_move(self, move: Move):
         num_origings = len(self._move_to_origin_idx_map[move])
         size_of_move = len(move.idxs)
-        distance_from_center = self._get_distance_from_center(move)
-        location_multiplier = 1 - (distance_from_center/self.board.dimension)**2
-        span_of_move = self._calculate_span_of_move(move)
-        span_multiplier = 1 + (span_of_move/10)**0.5
-        return (num_origings + size_of_move) * location_multiplier * span_multiplier 
-    
+        return num_origings + size_of_move
+
     def _update_origin_dict(self, moves: list[Move]):
         # remove any stored infomation from now invalid moves
         self._tidy_up_dictionaries(moves)
@@ -83,18 +80,3 @@ class CornerBot(BasePlayer):
         
         # update ofigin map
         self._move_to_origin_idx_map[move] = origins_of_move
-
-    def _get_distance_from_center(self, move: Move):
-        center = (self.board.dimension//2,self.board.dimension//2)
-        distances = []
-        for idx in move.idxs:
-            distance = ((center[0]-idx[0])**2 + (center[1]-idx[1])**2)**0.5
-            distances.append(distance)
-        return min(distances)
-
-
-    def _calculate_span_of_move(self, move: Move):
-        x_coords = [idx[0] for idx in move.idxs]
-        y_coords = [idx[1] for idx in move.idxs]
-        return max(x_coords) - min(x_coords) + max(y_coords) - min(y_coords)   
-    
