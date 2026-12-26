@@ -24,7 +24,7 @@ def parse_args() -> argparse.Namespace:
         default=["CENTRAL_CORNER", "CORNER", "GREEDY", "RANDOM"],
         choices=[bot.name for bot in BotEnum],
         metavar="BOT",
-        help="Exactly four bots, by name, for RED GREEN YELLOW BLUE (default: CENTRAL_CORNER CORNER GREEDY RANDOM).",
+        help="Exactly four bots, by name, for RED BLUE GREEN YELLOW (default: CENTRAL_CORNER CORNER GREEDY RANDOM).",
     )
     parser.add_argument("--dimension", type=int, default=20, help="Board dimension (default: 20).")
     parser.add_argument("--no-display", action="store_true", help="Run without the matplotlib display.")
