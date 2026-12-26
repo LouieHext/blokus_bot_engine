@@ -43,26 +43,34 @@ class Board:
         self.__latest_move = None
         self.__move_list: list[Move] = []
 
-    def create_future_board_from_move(self, move: Move) -> Self:
+    def create_future_board_from_move(self, move: Move, update_piece_set: bool = True) -> Self:
         """Creates a future board from a move
 
         Args:
             board (Board): board to create from
             move (Move): move to play
+            update_piece_set (bool): whether the returned board's piece sets should
+                reflect the played piece being consumed. Deep copying the piece set
+                is expensive, so callers that only need the board array (e.g. corner
+                analysis) can pass False to skip it. Defaults to True.
 
         Returns:
             Board: future board
         """
-        new_board = deepcopy(self.array)
+        new_board = self.array.copy()
         for idx_pair in move.idxs:
             row, col = idx_pair
             new_board[row][col] = move.colour.int_id
 
-        new_piece_set = deepcopy(self.piece_sets)
-        new_piece_set[move.colour].remove_piece_by_name(move.piece_type)
+        new_piece_set = dict(self.piece_sets)
+        if update_piece_set:
+            # only the moving colour's piece set changes, so deep copy just that
+            # one set rather than all four colours
+            new_piece_set[move.colour] = deepcopy(self.piece_sets[move.colour])
+            new_piece_set[move.colour].remove_piece_by_name(move.piece_type)
 
         future_board = Board(self.dimension, new_board, new_piece_set)
-        
+
         return future_board
 
     def play_move(self, move: Move):
