@@ -2,6 +2,10 @@
 
 A engine that lets you build bots to play the game blokus. The engine gives you a set of all valid moves for your player, you write the stratergy to select the best one.
 
+![An example finished game](assets/example_board.png)
+
+*A finished game — blocking (red) vs central corner (blue) vs corner (green) vs central greedy (yellow).*
+
 The current bots are
 - **random** — plays a random valid move.
 - **greedy** — always plays the largest piece it can.
