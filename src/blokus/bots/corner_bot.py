@@ -69,8 +69,8 @@ class CornerBot(BasePlayer):
 
     def _calculate_new_origings_for_move(self,move: Move):
         # find corners of move piece. only the board array is needed here, so
-        # skip the expensive piece-set copy
-        future_board = self.board.create_future_board_from_move(move, update_piece_set=False)
+        # use the lightweight scratch board rather than a full simulation
+        future_board = self.board.create_scratch_board_from_move(move)
         
         corners_of_move = [idx_pair for idx_pair in move.idxs if future_board._check_if_idx_is_corner_of_colour(idx_pair,self.colour)]
         # find potential origins for new moves

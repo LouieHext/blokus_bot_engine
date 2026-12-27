@@ -12,6 +12,17 @@ from blokus.pieces.pieces import *
 class PieceSet:
     pieces: list[BasePiece] = field(default_factory=list)
 
+    def copy(self) -> "PieceSet":
+        """Returns a shallow copy of this piece set.
+
+        The BasePiece objects are immutable templates, so they can be shared;
+        only the list of remaining pieces needs its own copy.
+
+        Returns:
+            PieceSet: a copy with an independent piece list
+        """
+        return PieceSet(pieces=list(self.pieces))
+
     def remove_piece_by_name(self, name: PieceNameEnum):
         """Removes a piece from the set by name
 

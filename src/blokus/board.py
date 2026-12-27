@@ -1,6 +1,5 @@
 # Python Imports
 # Extenral Imports
-from copy import deepcopy
 from typing import Self
 import matplotlib as mpl
 import matplotlib.pyplot as plt
@@ -54,34 +53,64 @@ class Board:
         self.__latest_move = None
         self.__move_list: list[Move] = []
 
-    def create_future_board_from_move(self, move: Move, update_piece_set: bool = True) -> Self:
-        """Creates a future board from a move
+    def create_scratch_board_from_move(self, move: Move) -> Self:
+        """Creates a lightweight board with `move`'s cells stamped onto a copy
+        of the array, for geometric queries such as corner counting.
+
+        This does NOT maintain the piece sets or the valid-move cache - it only
+        gives a correct board array. It is much cheaper than simulate_move and is
+        meant for hot paths that read the array only. Use simulate_move when you
+        need a faithful future game state (valid moves, scores, further play).
 
         Args:
-            board (Board): board to create from
-            move (Move): move to play
-            update_piece_set (bool): whether the returned board's piece sets should
-                reflect the played piece being consumed. Deep copying the piece set
-                is expensive, so callers that only need the board array (e.g. corner
-                analysis) can pass False to skip it. Defaults to True.
+            move (Move): move to stamp onto the array
 
         Returns:
-            Board: future board
+            Board: a lightweight board with the move applied to the array
         """
-        new_board = self.array.copy()
+        new_array = self.array.copy()
         for idx_pair in move.idxs:
             row, col = idx_pair
-            new_board[row][col] = move.colour.int_id
+            new_array[row][col] = move.colour.int_id
 
-        new_piece_set = dict(self.piece_sets)
-        if update_piece_set:
-            # only the moving colour's piece set changes, so deep copy just that
-            # one set rather than all four colours
-            new_piece_set[move.colour] = deepcopy(self.piece_sets[move.colour])
-            new_piece_set[move.colour].remove_piece_by_name(move.piece_type)
+        return Board(self.dimension, new_array, dict(self.piece_sets))
 
-        future_board = Board(self.dimension, new_board, new_piece_set)
+    def copy(self) -> Self:
+        """Returns a faithful, independent copy of the board.
 
+        The copy carries the full state - array, piece sets, valid-move cache,
+        move history - so it behaves exactly like the original. It is cheap
+        because piece sets and moves are immutable templates that can be shared
+        (only the containers are copied).
+
+        Returns:
+            Board: an independent copy of this board
+        """
+        new_board = Board(
+            self.__dimension,
+            self.__array.copy(),
+            {colour: piece_set.copy() for colour, piece_set in self.__piece_sets.items()},
+        )
+        new_board.__valid_moves_dict = {colour: list(moves) for colour, moves in self.__valid_moves_dict.items()}
+        new_board.__move_list = list(self.__move_list)
+        new_board.__latest_move = self.__latest_move
+        return new_board
+
+    def simulate_move(self, move: Move) -> Self:
+        """Returns a copy of the board with `move` played on it.
+
+        Unlike create_future_board_from_move this maintains the valid-move cache
+        (via the normal play_move path), so get_valid_moves_for_colour works on
+        the result. Use this when you need an accurate future game state.
+
+        Args:
+            move (Move): move to play on the copy
+
+        Returns:
+            Board: a copy of the board with the move played
+        """
+        future_board = self.copy()
+        future_board.play_move(move)
         return future_board
 
     def play_move(self, move: Move):
