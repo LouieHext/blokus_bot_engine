@@ -11,6 +11,8 @@ from blokus.bots.corner_bot import CornerBot
 from blokus.bots.central_corner_bot import CentralCornerBot
 from blokus.bots.central_greedy_bot import CentralGreedyBot
 from blokus.bots.blocking_bot import BlockingBot
+from blokus.bots.mobility_bot import MobilityBot
+from blokus.bots.blocking_mobility_bot import BlockingMobilityBot
 
 class BotEnum(Enum):
     def __init__(self, cls: BasePlayer):
@@ -23,3 +25,5 @@ class BotEnum(Enum):
     CENTRAL_CORNER = CentralCornerBot
     CENTRAL_GREEDY = CentralGreedyBot
     BLOCKING = BlockingBot
+    MOBILITY = MobilityBot
+    BLOCKING_MOBILITY = BlockingMobilityBot
