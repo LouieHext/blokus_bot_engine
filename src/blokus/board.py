@@ -307,6 +307,20 @@ class Board:
         """
         return self._get_possible_origins_for_colour(colour)
 
+    def count_valid_moves_for_colour(self, colour: BoardStatesEnum) -> int:
+        """Returns the number of valid moves the colour currently has.
+
+        On a board produced by simulate_move this reflects the post-move state,
+        so it can be used as a direct measure of a colour's remaining mobility.
+
+        Args:
+            colour (BoardStatesEnum): colour to count moves for
+
+        Returns:
+            int: number of valid moves
+        """
+        return len(self.get_valid_moves_for_colour(colour))
+
     def check_move_validity(
         self, move: Move, return_at_first_fail: bool = True, validation_methods: list[callable] = None
     ) -> list[str]:

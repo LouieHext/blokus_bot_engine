@@ -16,6 +16,7 @@ The current bots are
 - **central corner** — the corner bot, but biased towards the centre of the board and towards spread-out pieces.
 - **central greedy** — the greedy bot, but biased towards the centre of the board.
 - **blocking** — plays the move that takes away the most potential corners from its opponents, with central-corner weighting so it still builds its own position.
+- **mobility** — opens with the central corner strategy, then once the board fills up switches to simulating its top candidate moves and keeping the one that leaves it the most legal moves (corners are only a proxy; later on it counts moves directly).
 
 some ideas to think about
 - Does the best stratergy change with time?
