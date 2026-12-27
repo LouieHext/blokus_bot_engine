@@ -21,18 +21,29 @@ some ideas to think about
 - Does the best stratergy change with time?
 - your success vs opponents demise (moves that block them are good!)
 
-setup:
+## Setup
 
- 1. clone repo
- 2. set up virtual env outside of repo
- 3. pip install flit
- 4. flit install blokus -s
+This project uses [uv](https://docs.astral.sh/uv/).
 
- 5. create your own branch
- 6. add a bot to the bot files
-tidy code:
- - black .
- - isort ./src
+```bash
+git clone git@github.com:LouieHext/blokus_bot_engine.git
+cd blokus_bot_engine
+uv venv                       # create a .venv in the repo
+uv pip install -e ".[dev]"    # install blokus (editable) + dev tools
+```
+
+Run anything through the environment with `uv run`, e.g. `uv run python scripts/run_match.py`.
+
+## Adding a bot
+
+1. Create your own branch.
+2. Add a bot class under `src/blokus/bots/` and register it in `BotEnum` (`src/blokus/bots/bot_enums.py`).
+3. Format before committing:
+
+```bash
+uv run black .
+uv run isort ./src
+```
 
 ## Running the bots
 
